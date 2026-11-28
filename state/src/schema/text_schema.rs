@@ -1,14 +1,14 @@
+use std::borrow::Cow;
+
 use serde::{Deserialize, Serialize};
 
 #[derive(Clone, Serialize, Deserialize, PartialEq, Debug)]
 pub struct TextBoxSchema {
-    pub character_name: String,
-    pub character_name_color: Option<String>,
-    pub text: String,
+    pub say_schema: SaySchema,
     pub text_color: Option<String>,
 
     /// For NVL mode. Keeps track of text within the scene.
-    pub text_history: Option<Vec<String>>,
+    pub text_history: Option<Vec<SaySchema>>,
 
     /// Float between [0,1] where origin is top left of screen. (x,y)
     pub size: Option<[f32; 2]>,
@@ -22,9 +22,7 @@ pub struct TextBoxSchema {
 impl Default for TextBoxSchema {
     fn default() -> Self {
         Self {
-            character_name: String::new(),
-            character_name_color: None,
-            text: String::new(),
+            say_schema: SaySchema::default(),
             text_color: None,
             text_history: None,
             size: None,
@@ -43,8 +41,7 @@ impl TextBoxSchema {
     pub fn enable_nvl_mode(&mut self) {
         if self.text_history.is_none() {
             self.text_history = Some(Vec::new());
-            self.text.clear();
-            self.character_name.clear();
+            self.say_schema = SaySchema::default();
         }
     }
 
@@ -53,26 +50,38 @@ impl TextBoxSchema {
     }
 
     pub fn apply(&mut self, say: &SaySchema) {
-        self.character_name = say.character_name.to_string();
-        self.character_name_color = Some(say.character_color.to_string());
-        let old_text = std::mem::replace(&mut self.text, say.text.to_string());
+        let old_text_schema = std::mem::replace(&mut self.say_schema, say.clone());
         self.text_color = None;
         if let Some(history) = &mut self.text_history
-            && !old_text.is_empty()
+            && !old_text_schema.text.is_empty()
         {
             // NVL mode
-            history.push(old_text);
+            history.push(old_text_schema);
         }
         // Retain position and visibility
         self.start_scroll = true;
     }
 }
 
-#[derive(Clone)]
+#[derive(Clone, Serialize, Deserialize, PartialEq, Debug, Default)]
 pub struct SaySchema {
-    pub character_name: &'static str,
-    pub character_color: &'static str,
-    pub text: &'static str,
+    pub character_name: Cow<'static, str>,
+    pub character_color: Cow<'static, str>,
+    pub text: Cow<'static, str>,
+}
+
+impl SaySchema {
+    pub const fn new(
+        character_name: &'static str,
+        charactor_color: &'static str,
+        text: &'static str,
+    ) -> Self {
+        Self {
+            character_name: Cow::Borrowed(character_name),
+            character_color: Cow::Borrowed(charactor_color),
+            text: Cow::Borrowed(text),
+        }
+    }
 }
 
 // TODO: Refactor to LIFO stack?

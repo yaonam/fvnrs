@@ -61,13 +61,13 @@ pub(crate) const SCREENSHOT_HEIGHT: u32 = 270;
 
 pub(crate) const HUD_WIDTH_RATIO: f32 = 0.6; // Of viewport width
 pub(crate) const HUD_HEIGHT_RATIO: f32 = 0.25; // Of viewport height
-pub(crate) const HUD_MARGIN_RATIO: f32 = 0.025; // Of viewport width
+pub(crate) const HUD_MARGIN_RATIO: f32 = 0.02; // Of viewport width
 
 pub(crate) const NVL_WIDTH_RATIO: f32 = 0.6; // Of viewport width
 pub(crate) const NVL_SPACING: f32 = 45.0; // Between text
 
-pub(crate) const CHARACTER_NAME_SIZE: f32 = 38.0;
-pub(crate) const TEXT_SIZE: f32 = 33.0;
+pub(crate) const CHARACTER_NAME_SIZE: f32 = 35.0;
+pub(crate) const TEXT_SIZE: f32 = 30.0;
 pub(crate) const TEXT_DECORATION_STROKE_WIDTH: f32 = 1.0;
 pub(crate) const CONTROLS_INTERACT_SIZE: Vec2 = vec2(100.0, 50.0);
 pub(crate) const CONTROLS_V_PADDING: f32 = 12.0;

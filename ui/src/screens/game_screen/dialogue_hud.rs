@@ -13,9 +13,10 @@ use crate::{
     ui::FvnrsApp,
 };
 use eframe::egui::{self, Align, Color32, Frame, Layout, Pos2, ScrollArea, Ui, epaint};
+use engine_core::EngineCore;
 use state::schema::{
     session_schema::{TextScrollMode, UserInputOverride},
-    text_schema::TextModifiers,
+    text_schema::{SaySchema, TextModifiers},
 };
 
 /// Returns whether a repaint is needed.
@@ -101,30 +102,24 @@ fn draw_nvl_dialogue(app: &mut FvnrsApp, ui: &mut Ui, viewport: egui::Rect) {
                 .scroll_source(egui::scroll_area::ScrollSource::NONE)
                 .max_height(ui.available_height() - CONTROLS_ROW_HEIGHT)
                 .show(ui, |ui| {
-                    let base_modifiers = TextModifiers {
-                        color: game_state.textbox.text_color.clone(),
-                        size: Some(TEXT_SIZE),
-                        ..Default::default()
-                    };
-                    // TODO: Display name if set
-                    text_history.iter().for_each(|text| {
-                        rich_text_label(
+                    text_history.iter().for_each(|say_schema| {
+                        draw_text(
                             ui,
-                            &TextScrollMode::ScrollEnd(0), // Hardcode to disable scrolling
-                            &core_read.persistent.settings,
-                            text,
-                            &base_modifiers,
+                            &core_read,
+                            say_schema,
+                            &game_state.textbox.text_color,
+                            &TextScrollMode::ScrollEnd(0),
                         );
                         ui.add_space(NVL_SPACING);
                     });
 
                     ui.with_layout(Layout::top_down(Align::LEFT), |ui| {
-                        should_end_text_scroll = rich_text_label(
+                        should_end_text_scroll = draw_text(
                             ui,
+                            &core_read,
+                            &game_state.textbox.say_schema,
+                            &game_state.textbox.text_color,
                             &core_read.session.text_scroll_mode,
-                            &core_read.persistent.settings,
-                            &game_state.textbox.text,
-                            &base_modifiers,
                         );
                     });
 
@@ -210,27 +205,12 @@ fn draw_dialogue(app: &mut FvnrsApp, ui: &mut Ui, viewport: egui::Rect) {
             ui.set_height(viewport.height() * HUD_HEIGHT_RATIO - scaled_margin * 2.0);
             {
                 ui.with_layout(Layout::top_down(Align::LEFT), |ui| {
-                    rich_text_label(
+                    should_end_text_scroll = draw_text(
                         ui,
-                        &TextScrollMode::ScrollEnd(0), // Hardcode to disable scrolling
-                        &core_read.persistent.settings,
-                        &game_state.textbox.character_name,
-                        &TextModifiers {
-                            color: game_state.textbox.character_name_color.clone(),
-                            size: Some(CHARACTER_NAME_SIZE),
-                            ..Default::default()
-                        },
-                    );
-                    should_end_text_scroll = rich_text_label(
-                        ui,
+                        &core_read,
+                        &game_state.textbox.say_schema,
+                        &game_state.textbox.text_color,
                         &core_read.session.text_scroll_mode,
-                        &core_read.persistent.settings,
-                        &game_state.textbox.text,
-                        &TextModifiers {
-                            color: game_state.textbox.text_color.clone(),
-                            size: Some(TEXT_SIZE),
-                            ..Default::default()
-                        },
                     );
                 });
             }
@@ -320,4 +300,37 @@ fn draw_controls(app: &mut FvnrsApp, ui: &mut Ui, viewport: egui::Rect) -> bool 
         });
     });
     render
+}
+
+/// Draws the character name (if present) and the dialogue text.
+/// Returns whether to end text scroll.
+fn draw_text(
+    ui: &mut Ui,
+    core_read: &EngineCore,
+    say_schema: &SaySchema,
+    text_color: &Option<String>,
+    text_scroll_mode: &TextScrollMode,
+) -> bool {
+    rich_text_label(
+        ui,
+        &TextScrollMode::ScrollEnd(0), // Hardcode to disable scrolling
+        &core_read.persistent.settings,
+        &say_schema.character_name,
+        &TextModifiers {
+            color: Some(say_schema.character_color.to_string()),
+            size: Some(CHARACTER_NAME_SIZE),
+            ..Default::default()
+        },
+    );
+    rich_text_label(
+        ui,
+        text_scroll_mode,
+        &core_read.persistent.settings,
+        &say_schema.text,
+        &TextModifiers {
+            color: text_color.clone(),
+            size: Some(TEXT_SIZE),
+            ..Default::default()
+        },
+    )
 }

@@ -156,7 +156,7 @@ pub(crate) fn handle_user_overrides(app: &mut FvnrsApp, ctx: &egui::Context) -> 
 
                 // Check the time
                 let wait_time_per_char_ms = core_write.persistent.settings.text_wait;
-                let text_len = game_state.textbox.text.len();
+                let text_len = game_state.textbox.say_schema.text.len();
                 let now = get_current_time_ms();
                 let wait_end = end_ms + text_len as u64 * wait_time_per_char_ms + BASE_WAIT_TIME_MS;
 

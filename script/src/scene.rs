@@ -22,11 +22,11 @@ macro_rules! scene {
             @parse $name
             [
                 $($actions,)*
-                $crate::state::game_state::GameStateAction::Say($crate::state::schema::text_schema::SaySchema {
-                    character_name: <$sp as $crate::character::Character>::NAME,
-                    character_color: <$sp as $crate::character::Character>::COLOR,
-                    text: $msg,
-                }),
+                $crate::state::game_state::GameStateAction::Say($crate::state::schema::text_schema::SaySchema::new(
+                    <$sp as $crate::character::Character>::NAME,
+                    <$sp as $crate::character::Character>::COLOR,
+                    $msg,
+                )),
             ]
             $($rest)*
         );
@@ -38,11 +38,11 @@ macro_rules! scene {
             @parse $name
             [
                 $($actions,)*
-                $crate::state::game_state::GameStateAction::Say($crate::state::schema::text_schema::SaySchema {
-                    character_name: "",
-                    character_color: "#FFFFFF",
-                    text: $msg,
-                }),
+                $crate::state::game_state::GameStateAction::Say($crate::state::schema::text_schema::SaySchema::new(
+                    "",
+                    "#FFFFFF",
+                    $msg,
+                )),
             ]
             $($rest)*
         );
