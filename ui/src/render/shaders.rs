@@ -284,32 +284,32 @@ pub(crate) fn create_vertex_buffer(device: &wgpu::Device) -> wgpu::Buffer {
     let vertices = [
         Vertex {
             position: [0.0, 0.0],
-            tex_coords: [0.0, 1.0],
+            tex_coords: [0.0, 0.0],
             color: white,
         },
         Vertex {
             position: [1.0, 0.0],
+            tex_coords: [1.0, 0.0],
+            color: white,
+        },
+        Vertex {
+            position: [1.0, 1.0],
             tex_coords: [1.0, 1.0],
             color: white,
         },
         Vertex {
-            position: [1.0, 1.0],
-            tex_coords: [1.0, 0.0],
-            color: white,
-        },
-        Vertex {
             position: [0.0, 0.0],
-            tex_coords: [0.0, 1.0],
+            tex_coords: [0.0, 0.0],
             color: white,
         },
         Vertex {
             position: [1.0, 1.0],
-            tex_coords: [1.0, 0.0],
+            tex_coords: [1.0, 1.0],
             color: white,
         },
         Vertex {
             position: [0.0, 1.0],
-            tex_coords: [0.0, 0.0],
+            tex_coords: [0.0, 1.0],
             color: white,
         },
     ];

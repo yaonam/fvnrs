@@ -418,16 +418,19 @@ impl FvnrsApp {
         use crate::ui::{TARGET_HEIGHT, TARGET_WIDTH};
 
         // Maps game space (0..1920, 0..1080, Y-up) → clip space (-1..1)
-        let proj = Mat4::orthographic_rh(0.0, TARGET_WIDTH, 0.0, TARGET_HEIGHT, -1.0, 1.0);
+        let proj = Mat4::orthographic_rh(0.0, TARGET_WIDTH, TARGET_HEIGHT, 0.0, -1.0, 1.0);
 
         // Resolve defaults
         let scale = transform.scale.unwrap_or([1.0, 1.0]);
-        let pos = match transform.position {
-            None => Vec2::from_array([TARGET_WIDTH * 0.5, TARGET_HEIGHT * 0.5]),
-            Some(pos) => Vec2::from_array(pos),
-        };
         let rotation = transform.rotation.unwrap_or(0.0);
         let pivot = transform.pivot.unwrap_or([0.5, 0.5]);
+        let pos = match transform.position {
+            None => Vec2::from_array([TARGET_WIDTH * 0.5, TARGET_HEIGHT * 0.5]),
+            Some(pos) => Vec2::new(
+                pos[0] + pivot[0] * scale[0].abs() * size.x,
+                pos[1] + pivot[1] * scale[1].abs() * size.y,
+            ),
+        };
 
         // 1. Shift pivot to origin (-pivot_offset)
         // 2. Scale (uniform scale * sprite pixel size, so the unit quad covers the sprite)
