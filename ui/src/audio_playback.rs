@@ -138,22 +138,19 @@ impl AudioPlayback {
         };
 
         let bgm_repaint_needed = Self::handle_channel(
-            &channel.bgm,
+            &mut channel.bgm,
             &sink.bgm_player,
             &mut self.playing_bgm,
             audio_sources_cache,
             bgm_volume,
         );
         let sfx_repaint_needed = Self::handle_channel(
-            &channel.sfx,
+            &mut channel.sfx,
             &sink.sfx_player,
             &mut self.playing_sfx,
             audio_sources_cache,
             sfx_volume,
         );
-
-        // Clear unlooped audio
-        channel.clear_unlooped_audio();
 
         let repaint_needed = bgm_repaint_needed || sfx_repaint_needed;
         if repaint_needed {
@@ -200,7 +197,7 @@ impl AudioPlayback {
     /// Handles the audio for a given channel.
     /// Returns if eframe repaint is needed.
     fn handle_channel(
-        requested_audio: &Option<AudioSchema>,
+        requested_audio: &mut Option<AudioSchema>,
         player: &rodio::Player,
         playing_audio: &mut Option<PersistentAudio>,
         audio_sources_cache: &HashMap<String, Arc<[u8]>>,
@@ -208,34 +205,31 @@ impl AudioPlayback {
     ) -> bool {
         let mut request_repaint = false;
         // If audio requested
-        if let Some(audio) = requested_audio {
-            let playing_audio = playing_audio.get_or_insert_with(|| PersistentAudio {
-                id: String::new(), // Don't set yet, set after playing
-                state: match audio.state {
-                    Some(AudioSchemaState::Looping) => Some(AudioState::Looping),
-                    _ => None,
-                },
-            });
+        if let Some(audio) = requested_audio.as_ref() {
             // If need to fade out (runs ONCE per request)
             if let Some(AudioSchemaState::FadingOut(fade_out_seconds)) = audio.state {
-                // If instantly stop
-                if fade_out_seconds == 0.0 {
+                // If instantly stop or nothing is playing
+                if fade_out_seconds <= 0.0 || playing_audio.is_none() {
                     player.clear();
+                    *playing_audio = None;
+                    *requested_audio = None;
                     return request_repaint;
                 }
                 let fade_out_ms = fade_out_seconds * 1000.0;
                 // Assumes playing_audio.state is not set yet
                 let now = get_current_time_ms();
                 let fade_out_end_ms = now + fade_out_ms as u64;
-                playing_audio.state = Some(AudioState::FadingOut(FadeOut {
+                playing_audio.as_mut().unwrap().state = Some(AudioState::FadingOut(FadeOut {
                     start_volume: player.volume(),
                     seconds: fade_out_seconds,
                     end_ms: fade_out_end_ms,
                 }));
+                *requested_audio = None;
                 request_repaint = true;
+                return request_repaint;
             }
             // And not playing anything or playing something else
-            if !playing_audio.matches(audio) {
+            if !playing_audio.as_ref().is_some_and(|p| p.matches(audio)) {
                 // And audio is cached
                 if let Some(audio_source) = audio_sources_cache.get(&audio.id) {
                     Self::play_audio(player, audio, audio_source, volume);
@@ -244,11 +238,16 @@ impl AudioPlayback {
                     request_repaint = true;
                     return request_repaint;
                 }
-                playing_audio.id = audio.id.clone();
-                playing_audio.state = match audio.state {
-                    Some(AudioSchemaState::Looping) => Some(AudioState::Looping),
-                    _ => None,
-                };
+                if audio.state == Some(AudioSchemaState::Looping) {
+                    *playing_audio = Some(PersistentAudio {
+                        id: audio.id.clone(),
+                        state: Some(AudioState::Looping),
+                    });
+                } else {
+                    // Clear non-looping audio
+                    *playing_audio = None;
+                    *requested_audio = None;
+                }
             }
         } else if playing_audio.is_some() {
             if let Some(AudioState::Looping) = playing_audio.as_ref().unwrap().state {
