@@ -241,7 +241,7 @@ fn draw_controls(app: &mut FvnrsApp, ui: &mut Ui, viewport: egui::Rect) -> bool 
                 let mut core_write = app.engine_core.write();
                 core_write.back();
                 // Render next screen
-                if core_write.attr_changed_rev(|s| &s.playable.images) {
+                if core_write.needs_texture_render_rev() {
                     render = true;
                 }
             }

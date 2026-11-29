@@ -461,7 +461,7 @@ impl EngineCore {
     /// (images, animations, audio)
     fn are_playable_assets_cached(&self, playable: &PlayableSchema) -> bool {
         // Check all images, including animation steps
-        let texture_cached = |i: &ImageSchema| self.texture_cache.contains_key(&i.path);
+        let texture_cached = |i: &ImageSchema| self.texture_cache.contains_key(i.path.as_ref());
         let all_images_cached = playable
             .iter_images()
             .all(|images| images.iter().all(texture_cached))
@@ -547,6 +547,18 @@ impl EngineCore {
                     .take(levels)
                     .chain(self.game_state_cache.iter().take(levels))
             }))
+    }
+
+    /// Returns whether the game render target needs to be redrawn after advancing.
+    pub fn needs_texture_render(&self) -> bool {
+        self.attr_changed(|s| &s.playable.images)
+            || self.attr_changed(|s| &s.textbox.say_schema.character_name)
+    }
+
+    /// Returns whether the game render target needs to be redrawn after rolling back.
+    pub fn needs_texture_render_rev(&self) -> bool {
+        self.attr_changed_rev(|s| &s.playable.images)
+            || self.attr_changed_rev(|s| &s.textbox.say_schema.character_name)
     }
 
     /// This is intended to support partial updates.

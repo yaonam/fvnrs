@@ -1,26 +1,42 @@
+use std::borrow::Cow;
+
 use serde::{Deserialize, Serialize};
 
 use crate::utils::{merge_optional_values, tween_float, tween_float_vec2};
 
+#[derive(Clone, Serialize, Deserialize, PartialEq, Debug, Default)]
+pub enum TalkingState {
+    #[default]
+    /// Always shown.
+    Always,
+    /// Shown when speaker is talking.
+    Talking,
+    /// Shown when speaker is silent.
+    Silent,
+}
+
 #[derive(Clone, Serialize, Deserialize, PartialEq, Debug)]
 pub struct ImageSchema {
-    pub path: String,
+    pub path: Cow<'static, str>,
+    pub talking_state: TalkingState,
     pub transform: ImageTransformSchema,
 }
 
 impl Default for ImageSchema {
     fn default() -> Self {
         Self {
-            path: String::new(),
+            path: Cow::Borrowed(""),
+            talking_state: TalkingState::default(),
             transform: ImageTransformSchema::default(),
         }
     }
 }
 
 impl ImageSchema {
-    pub fn new(path: &str) -> Self {
+    pub fn new(path: impl Into<Cow<'static, str>>) -> Self {
         Self {
-            path: path.to_string(),
+            path: path.into(),
+            talking_state: TalkingState::default(),
             transform: ImageTransformSchema::default(),
         }
     }
@@ -46,6 +62,20 @@ impl ImageSchema {
     pub fn scale_xy(self, scale: [f32; 2]) -> Self {
         Self {
             transform: self.transform.scale_xy(scale),
+            ..self
+        }
+    }
+
+    pub fn talking(self) -> Self {
+        Self {
+            talking_state: TalkingState::Talking,
+            ..self
+        }
+    }
+
+    pub fn silent(self) -> Self {
+        Self {
+            talking_state: TalkingState::Silent,
             ..self
         }
     }

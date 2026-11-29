@@ -109,14 +109,14 @@ pub(crate) fn handle_game_screen_interaction(
         // End the scrolling
         core_write.session.end_text_scroll();
         // Render screen
-        if core_write.attr_changed(|s| &s.playable.images) {
+        if core_write.needs_texture_render() {
             return true;
         }
     } else if ctx.input(|i| is_mouse_wheel_up_event(i)) {
         let mut core_write = app.engine_core.write();
         core_write.back();
         // Render screen
-        if core_write.attr_changed_rev(|s| &s.playable.images) {
+        if core_write.needs_texture_render_rev() {
             return true;
         }
     }
@@ -178,7 +178,7 @@ pub(crate) fn handle_user_overrides(app: &mut FvnrsApp, ctx: &egui::Context) -> 
                     true => core_write.next(),
                     false => core_write.next_if_already_seen_global(),
                 };
-                render = core_write.attr_changed(|s| &s.playable.images);
+                render = core_write.needs_texture_render();
             }
             // Add a small delay
             repaint_after = Some(Duration::from_millis(SKIP_DELAY_MS));
@@ -214,7 +214,7 @@ pub(crate) fn handle_next(app: &mut FvnrsApp) -> bool {
             core_write.session.start_text_scroll();
         }
     }
-    core_write.attr_changed(|s| &s.playable.images)
+    core_write.needs_texture_render()
 }
 
 /// Advances the scene. Returns whether the images changed.

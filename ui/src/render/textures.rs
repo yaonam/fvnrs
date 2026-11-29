@@ -2,7 +2,10 @@ use std::path::Path;
 
 use eframe::{egui, wgpu};
 use glam::{Mat4, Quat, Vec2, Vec3};
-use state::{schema::image_schema::ImageTransformSchema, screens::BaseScreenSchema};
+use state::{
+    schema::image_schema::{ImageTransformSchema, TalkingState},
+    screens::BaseScreenSchema,
+};
 
 use crate::{
     render::shaders::{TRANSFORM_UNIFORM_SIZE_PER_TEXTURE, TransformUniform},
@@ -218,17 +221,27 @@ impl FvnrsApp {
                     }
                 }
                 None => {
-                    let images = match &core_read.screens.base_screen {
-                        BaseScreenSchema::Game(game_state) => &game_state.playable.images,
-                        BaseScreenSchema::MainMenu(main_menu) => &main_menu.images,
+                    let (images, speaker) = match &core_read.screens.base_screen {
+                        BaseScreenSchema::Game(game_state) => (
+                            &game_state.playable.images,
+                            Some(game_state.textbox.say_schema.character_name.as_ref()),
+                        ),
+                        BaseScreenSchema::MainMenu(main_menu) => (&main_menu.images, None),
                     };
                     log::info!(
                         "Rendering {} image(s)",
                         images.values().map(|v| v.len()).sum::<usize>()
                     );
-                    for (_id, images) in images.iter() {
+                    for (id, images) in images.iter() {
+                        let is_speaking = speaker == Some(id.as_str());
                         for image in images.iter() {
-                            if let Some(texture) = core_read.texture_cache.get(image.path.as_str())
+                            match (&image.talking_state, is_speaking) {
+                                (TalkingState::Talking, false) | (TalkingState::Silent, true) => {
+                                    continue;
+                                }
+                                _ => {}
+                            }
+                            if let Some(texture) = core_read.texture_cache.get(image.path.as_ref())
                             {
                                 log::info!(
                                     "  {} opacity={:?}",
