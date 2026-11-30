@@ -47,6 +47,7 @@ impl TextBoxSchema {
 
     pub fn disable_nvl_mode(&mut self) {
         self.text_history = None;
+        self.say_schema = SaySchema::default();
     }
 
     pub fn apply(&mut self, say: &SaySchema) {
