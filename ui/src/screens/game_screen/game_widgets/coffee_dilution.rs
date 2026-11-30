@@ -4,8 +4,8 @@ use state::schema::widget_schema::{CoffeeDilutionSchema, WidgetSchema};
 use crate::{
     constants::{
         DILUTION_GRID_SPACING, DILUTION_INPUT_TEXT_SIZE, DILUTION_SECTION_TEXT_SIZE,
-        LARGE_BUTTON_FONT_SIZE, ROUTE_SLOT_PADDING, ROUTE_SLOT_WIDTH, WIDGET_PANEL_MARGIN,
-        WIDGET_SUBMIT_SPACE,
+        LARGE_BUTTON_FONT_SIZE, ROUTE_SLOT_PADDING, WIDGET_PANEL_MARGIN, WIDGET_SUBMIT_SPACE,
+        WIDGET_WIDTH_TOLERANCE,
     },
     inputs::handle_jump,
     screens::game_screen::game_widgets::{draw_centered_blurred_panel, submit_button_size},
@@ -26,6 +26,7 @@ pub fn draw_coffee_dilution(app: &mut FvnrsApp, ui: &mut Ui) -> bool {
     };
 
     let estimated_size = estimate_panel_size(ui);
+    let max_width = estimated_size.x + WIDGET_WIDTH_TOLERANCE;
     let mut needs_render = false;
     let mut jump_to_scene: Option<usize> = None;
 
@@ -33,7 +34,7 @@ pub fn draw_coffee_dilution(app: &mut FvnrsApp, ui: &mut Ui) -> bool {
         ui,
         blurred_tex_id,
         estimated_size,
-        ROUTE_SLOT_WIDTH,
+        max_width,
         |ui| {
             ui.spacing_mut().item_spacing.y = ROUTE_SLOT_PADDING;
 
@@ -140,11 +141,11 @@ fn estimate_panel_size(ui: &Ui) -> egui::Vec2 {
             .layout_no_wrap("Cup 1".to_string(), section_font, text_color);
 
     let slider_col_w =
-        spacing.slider_width + spacing.item_spacing.x + spacing.interact_size.x * 0.5;
+        spacing.slider_width + spacing.item_spacing.x + spacing.interact_size.x;
     let col_w = section_galley.size().x.max(slider_col_w);
     let grid1_w = label_galley.size().x + spacing.item_spacing.x * 2.0 + col_w * 2.0;
     let grid2_w = label_galley.size().x + spacing.item_spacing.x + col_w;
-    let forms_w = grid1_w + DILUTION_GRID_SPACING + grid2_w;
+    let forms_w = grid1_w + DILUTION_GRID_SPACING + spacing.item_spacing.x * 2.0 + grid2_w;
 
     let row0_h = section_galley.size().y.max(spacing.interact_size.y);
     let input_row_h = label_galley.size().y.max(spacing.interact_size.y);

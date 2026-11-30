@@ -74,15 +74,26 @@ pub(super) fn draw_centered_blurred_panel<R>(
 ) -> R {
     let viewport = ui.max_rect();
     let center = widget_center(viewport);
+    let size_id = egui::Id::new((
+        "centered_blurred_panel_size",
+        estimated_size.x.to_bits(),
+        estimated_size.y.to_bits(),
+    ));
+    let panel_size = ui
+        .ctx()
+        .data(|d| d.get_temp::<egui::Vec2>(size_id))
+        .unwrap_or(estimated_size);
+    let effective_max_width = max_width.max(panel_size.x);
+
     let min = egui::pos2(
-        (center.x - estimated_size.x / 2.0).max(viewport.left()),
-        (center.y - estimated_size.y / 2.0).max(viewport.top()),
+        (center.x - panel_size.x / 2.0).max(viewport.left()),
+        (center.y - panel_size.y / 2.0).max(viewport.top()),
     );
     let scope_rect = egui::Rect::from_min_size(
         min,
         egui::vec2(
-            max_width.min(viewport.right() - min.x),
-            (viewport.bottom() - min.y).max(estimated_size.y),
+            effective_max_width.min(viewport.right() - min.x),
+            (viewport.bottom() - min.y).max(panel_size.y),
         ),
     );
 
@@ -100,6 +111,12 @@ pub(super) fn draw_centered_blurred_panel<R>(
             ui.set_max_width(max_width - WIDGET_PANEL_MARGIN * 2.0);
             add_contents(ui)
         });
+
+        let actual_size = resp.response.rect.size();
+        if (actual_size - panel_size).abs().max_elem() > 1.0 {
+            ui.ctx().data_mut(|d| d.insert_temp(size_id, actual_size));
+            ui.ctx().request_repaint();
+        }
 
         ui.painter().set(
             blur_idx,
