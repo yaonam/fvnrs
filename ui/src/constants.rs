@@ -1,4 +1,4 @@
-use eframe::egui::{Color32, FontFamily, FontId, Stroke, Vec2, vec2};
+use eframe::egui::{Color32, FontFamily, FontId, Stroke, Vec2, epaint::Shadow, vec2};
 
 // ***********************************************************
 // GLOBAL
@@ -89,15 +89,39 @@ pub(crate) const NORMAL_BUTTON_COLOR: Color32 = Color32::WHITE;
 pub(crate) const BASE_WAIT_TIME_MS: u64 = 700;
 
 // ***********************************************************
-// ROUTE SELECT WIDGET
+// GAME WIDGETS (ROUTE SELECT / MULTIPLE CHOICE / DILUTION)
 // ***********************************************************
 
 pub(crate) const ROUTE_SLOT_HEIGHT: f32 = 50.0;
 pub(crate) const ROUTE_SLOT_WIDTH: f32 = 1000.0;
 pub(crate) const ROUTE_SLOT_PADDING: f32 = 10.0;
-pub(crate) const ROUTE_SLOT_CORNER_RADIUS: f32 = 5.0;
+pub(crate) const ROUTE_SLOT_CORNER_RADIUS: f32 = 12.0;
+pub(crate) const ROUTE_SLOT_INNER_PADDING: Vec2 = vec2(24.0, 12.0);
 
 pub(crate) const ROUTE_SLOT_TEXT_SIZE: f32 = 30.0;
+
+pub(crate) const WIDGET_PANEL_CORNER_RADIUS: f32 = 15.0;
+pub(crate) const WIDGET_PANEL_MARGIN: f32 = 28.0;
+pub(crate) const WIDGET_SUBMIT_SPACE: f32 = 20.0;
+pub(crate) const WIDGET_WIDTH_TOLERANCE: f32 = 4.0;
+pub(crate) const WIDGET_BLUR_FILL: Color32 =
+    Color32::from_rgba_unmultiplied_const(14, 17, 18, 175);
+pub(crate) const WIDGET_HOVERED_FILL: Color32 =
+    Color32::from_rgba_unmultiplied_const(46, 57, 61, 200);
+pub(crate) const WIDGET_BORDER_STROKE: Stroke = Stroke {
+    width: 1.0,
+    color: Color32::from_rgba_unmultiplied_const(255, 255, 255, 110),
+};
+pub(crate) const WIDGET_HOVERED_BORDER_STROKE: Stroke = Stroke {
+    width: 1.5,
+    color: Color32::from_rgba_unmultiplied_const(255, 255, 255, 200),
+};
+pub(crate) const WIDGET_PANEL_SHADOW: Shadow = Shadow {
+    color: Color32::from_black_alpha(40),
+    offset: [0, 4],
+    blur: 20,
+    spread: 12,
+};
 
 // ***********************************************************
 // COFFEE DILUTION WIDGET
@@ -105,6 +129,7 @@ pub(crate) const ROUTE_SLOT_TEXT_SIZE: f32 = 30.0;
 
 pub(crate) const DILUTION_SECTION_TEXT_SIZE: f32 = 30.0;
 pub(crate) const DILUTION_INPUT_TEXT_SIZE: f32 = 20.0;
+pub(crate) const DILUTION_GRID_SPACING: f32 = 100.0;
 
 // ***********************************************************
 // SETTINGS

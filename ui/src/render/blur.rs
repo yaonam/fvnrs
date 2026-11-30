@@ -6,6 +6,28 @@ use crate::{
     ui::FvnrsApp,
 };
 
+/// Returns the UV rect for `rect` within `viewport`, and builds a textured `RectShape` for the blur backdrop.
+pub(crate) fn blurred_rect_shape(
+    blurred_tex_id: egui::TextureId,
+    viewport: egui::Rect,
+    rect: egui::Rect,
+    corner_radius: f32,
+) -> egui::Shape {
+    let uv = egui::Rect::from_min_max(
+        egui::pos2(
+            (rect.min.x - viewport.min.x) / viewport.width(),
+            (rect.min.y - viewport.min.y) / viewport.height(),
+        ),
+        egui::pos2(
+            (rect.max.x - viewport.min.x) / viewport.width(),
+            (rect.max.y - viewport.min.y) / viewport.height(),
+        ),
+    );
+    egui::epaint::RectShape::filled(rect, corner_radius, egui::Color32::WHITE)
+        .with_texture(blurred_tex_id, uv)
+        .into()
+}
+
 /// Draws the blurred background over the sharp game target, fading in from
 /// `overlay_screen.open_close_time`.
 pub(crate) fn draw_blurred_image(app: &mut FvnrsApp, ui: &mut egui::Ui) {

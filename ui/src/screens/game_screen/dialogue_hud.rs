@@ -7,6 +7,7 @@ use crate::{
         HUD_WIDTH_RATIO, NORMAL_BUTTON_COLOR, NVL_FILL, NVL_SPACING, NVL_WIDTH_RATIO, TEXT_SIZE,
     },
     render::{
+        blur::blurred_rect_shape,
         buttons::{button_text, col_button_click},
         rich_text::rich_text_label,
     },
@@ -69,20 +70,12 @@ fn draw_nvl_dialogue(app: &mut FvnrsApp, ui: &mut Ui, viewport: egui::Rect) {
         let scaled_margin = HUD_MARGIN_RATIO * viewport.width();
 
         // Draw the blurred game target
-        let uv = egui::Rect::from_min_max(
-            egui::pos2(
-                (rect.min.x - viewport.min.x) / viewport.width(),
-                (rect.min.y - viewport.min.y) / viewport.height(),
-            ),
-            egui::pos2(
-                (rect.max.x - viewport.min.x) / viewport.width(),
-                (rect.max.y - viewport.min.y) / viewport.height(),
-            ),
-        );
-        egui::Image::new((app.egui_blurred_tex_id, rect.size()))
-            .uv(uv)
-            .corner_radius(15.0) // match frame
-            .paint_at(ui, rect);
+        ui.painter().add(blurred_rect_shape(
+            app.egui_blurred_tex_id,
+            viewport,
+            rect,
+            15.0,
+        ));
         let hud_frame = Frame::default()
             .fill(NVL_FILL)
             .inner_margin(scaled_margin)
@@ -169,20 +162,12 @@ fn draw_dialogue(app: &mut FvnrsApp, ui: &mut Ui, viewport: egui::Rect) {
         // Define the styling for the HUD
         let hud_frame = if game_state.textbox.visible {
             // Draw the blurred game target
-            let uv = egui::Rect::from_min_max(
-                egui::pos2(
-                    (rect.min.x - viewport.min.x) / viewport.width(),
-                    (rect.min.y - viewport.min.y) / viewport.height(),
-                ),
-                egui::pos2(
-                    (rect.max.x - viewport.min.x) / viewport.width(),
-                    (rect.max.y - viewport.min.y) / viewport.height(),
-                ),
-            );
-            egui::Image::new((app.egui_blurred_tex_id, rect.size()))
-                .uv(uv)
-                .corner_radius(15.0) // match frame
-                .paint_at(ui, rect);
+            ui.painter().add(blurred_rect_shape(
+                app.egui_blurred_tex_id,
+                viewport,
+                rect,
+                15.0,
+            ));
             // Overlay hud frame
             Frame::default()
                 .fill(HUD_BLUR_FILL)
