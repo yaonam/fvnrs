@@ -12,6 +12,7 @@ use state::{
 use crate::animation::{AnimationBuilder, hide_animation};
 
 const BACKGROUND_ID: &str = "background";
+pub(crate) const BACKGROUND_Z_INDEX: i32 = -100;
 
 /// A wrapper trait that helps group and manage images.
 /// Allows for various permutations of a set images and shared transforms.
@@ -56,15 +57,22 @@ impl<'a> ShowBuilder<'a> {
             .images
             .get(layered_image_id)
             .cloned();
-        self.game_state
-            .playable
-            .animations
-            .insert(layered_image_id.to_string(), AnimationSchema::default());
+        self.game_state.playable.animations.insert(
+            layered_image_id.to_string(),
+            AnimationSchema {
+                start: self.game_state.scene,
+                ..Default::default()
+            },
+        );
         AnimationBuilder {
             animation_id: layered_image_id,
             game_state: self.game_state,
             last_images,
-            last_transform: self.transform,
+            last_transform: ImageTransformSchema {
+                scale: None,
+                rotation: None,
+                ..self.transform
+            },
         }
     }
 
@@ -113,7 +121,8 @@ impl<'a> ShowBuilder<'a> {
         self.apply_transform(z_index(z))
     }
 
-    fn apply_transform(self, transform: ImageTransformSchema) -> Self {
+    fn apply_transform(mut self, transform: ImageTransformSchema) -> Self {
+        self.transform = self.transform.merge(&transform);
         if let Some(images) = self
             .game_state
             .playable
@@ -164,7 +173,7 @@ pub fn show_bg<L: LayeredImage>(game_state: &mut GameState, layered_image: L) ->
         game_state,
         transform: ImageTransformSchema::default(),
     }
-    .z_index(-1)
+    .z_index(BACKGROUND_Z_INDEX)
 }
 
 /// Also hides any bg animation
@@ -176,5 +185,5 @@ pub fn hide_bg(game_state: &mut GameState) -> ShowBuilder<'_> {
         game_state,
         transform: ImageTransformSchema::default(),
     }
-    .z_index(-1)
+    .z_index(BACKGROUND_Z_INDEX)
 }

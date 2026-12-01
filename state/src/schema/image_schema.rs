@@ -118,10 +118,8 @@ impl Default for ImageTransformSchema {
 
 impl ImageTransformSchema {
     pub fn merge(&self, other: &ImageTransformSchema) -> Self {
-        // Add positions
-        let position = merge_optional_values(other.position, self.position, |a, b| {
-            [a[0] + b[0], a[1] + b[1]]
-        });
+        // Override position
+        let position = other.position.or(self.position);
         // Multiply scales
         let scale =
             merge_optional_values(other.scale, self.scale, |a, b| [a[0] * b[0], a[1] * b[1]]);

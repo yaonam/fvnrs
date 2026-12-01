@@ -6,12 +6,13 @@ use state::{
             AnimationMode, AnimationSchema, AnimationStep, AnimationTweenSchema, EasingFn,
         },
         image_schema::{
-            ImageSchema, ImageTransformSchema, opacity, rotation, scale, scale_xy, z_index,
+            ImageSchema, ImageTransformSchema, opacity, position, rotation, scale, scale_xy,
+            z_index,
         },
     },
 };
 
-use crate::layered_image::LayeredImage;
+use crate::layered_image::{BACKGROUND_Z_INDEX, LayeredImage};
 
 pub struct AnimationBuilder<'a> {
     pub animation_id: &'static str,
@@ -22,6 +23,10 @@ pub struct AnimationBuilder<'a> {
 }
 
 impl<'a> AnimationBuilder<'a> {
+    pub fn position(self, pos: [f32; 2]) -> Self {
+        self.apply_transform_and_show(position(pos))
+    }
+
     pub fn scale(self, scale_factor: f32) -> Self {
         self.apply_transform_and_show(scale(scale_factor))
     }
@@ -177,7 +182,7 @@ impl<'a> AnimationBuilder<'a> {
 
     pub fn show_bg(self, layered_image: impl LayeredImage) -> Self {
         self.show(layered_image)
-            .apply_transform_and_show(z_index(-1))
+            .apply_transform_and_show(z_index(BACKGROUND_Z_INDEX))
     }
 
     pub fn hide(mut self) -> Self {

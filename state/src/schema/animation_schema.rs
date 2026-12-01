@@ -2,13 +2,17 @@ use std::collections::HashMap;
 
 use serde::{Deserialize, Serialize};
 
-use crate::schema::image_schema::{ImageSchema, ImageTransformSchema};
+use crate::schema::{
+    image_schema::{ImageSchema, ImageTransformSchema},
+    schema::SceneSchema,
+};
 
 #[derive(Clone, Serialize, Deserialize, PartialEq, Debug)]
 pub struct AnimationSchema {
     pub steps: Vec<AnimationStep>,
     pub mode: AnimationMode,
     pub auto_advance: bool,
+    pub start: Option<SceneSchema>,
 }
 
 #[derive(Clone, Serialize, Deserialize, PartialEq, Debug)]
@@ -24,6 +28,7 @@ impl Default for AnimationSchema {
             steps: vec![],
             mode: AnimationMode::OneTime,
             auto_advance: false,
+            start: None,
         }
     }
 }
