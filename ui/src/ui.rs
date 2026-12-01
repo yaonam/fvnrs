@@ -9,6 +9,8 @@ use std::{
     sync::{Arc, atomic::AtomicBool},
 };
 
+pub use crate::screens::main_menu_screen::{MainMenuAlignment, MainMenuConfig};
+
 use crate::{
     audio_playback::AudioPlayback,
     cache_worker::CacheWorker,
@@ -47,6 +49,7 @@ pub struct FvnrsApp {
     pub(crate) loading_splash_path: String,
     pub(crate) start_scene: usize,
     pub(crate) about_content: String,
+    pub(crate) main_menu_config: MainMenuConfig,
 
     pub engine_core: Arc<RwLock<EngineCore>>,
     pub needs_reload: Arc<AtomicBool>,
@@ -334,6 +337,7 @@ impl FvnrsApp {
             loading_splash_path: loading_splash_path.to_string(),
             start_scene,
             about_content: about_content.to_string(),
+            main_menu_config: MainMenuConfig::default(),
             engine_core: shared_engine_core,
             needs_reload,
             pipelines_and_layouts,
@@ -350,6 +354,11 @@ impl FvnrsApp {
             screenshot_tex_ids: HashMap::new(),
             startup_sequence: StartupSequence::Splash,
         }
+    }
+
+    pub fn with_main_menu_config(mut self, config: MainMenuConfig) -> Self {
+        self.main_menu_config = config;
+        self
     }
 
     fn handle_hot_reload(&mut self) {
