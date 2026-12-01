@@ -10,7 +10,7 @@ pub struct TextBoxSchema {
     /// For NVL mode. Keeps track of text within the scene.
     pub text_history: Option<Vec<SaySchema>>,
 
-    /// Float between [0,1] where origin is top left of screen. (x,y)
+    /// In pixels (1920x1080) where origin is top left of screen. (x,y)
     pub size: Option<[f32; 2]>,
     pub position: Option<[f32; 2]>,
     pub visible: bool,

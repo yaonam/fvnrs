@@ -57,11 +57,13 @@ fn draw_nvl_dialogue(app: &mut FvnrsApp, ui: &mut Ui, viewport: egui::Rect) {
         .size
         .unwrap_or([viewport.width() * NVL_WIDTH_RATIO, viewport.height()]);
     let size: egui::Vec2 = raw_size.into();
-    let raw_pos = &game_state
-        .textbox
-        .position
-        .unwrap_or([viewport.center().x - size.x / 2.0, viewport.top()]);
-    let pos: Pos2 = raw_pos.into();
+    let pos: Pos2 = match game_state.textbox.position {
+        Some(textbox_pos) => egui::pos2(
+            viewport.left() + textbox_pos[0],
+            viewport.top() + textbox_pos[1],
+        ),
+        None => egui::pos2(viewport.center().x - size.x / 2.0, viewport.top()),
+    };
     let rect = egui::Rect::from_min_size(pos, size);
 
     let mut should_end_text_scroll = false;
@@ -135,22 +137,23 @@ fn draw_dialogue(app: &mut FvnrsApp, ui: &mut Ui, viewport: egui::Rect) {
         return;
     };
 
-    let size = egui::vec2(
-        viewport.width() * HUD_WIDTH_RATIO,
-        viewport.height() * HUD_HEIGHT_RATIO,
-    );
-    let raw_pos = if let Some(textbox_pos) = game_state.textbox.position {
-        egui::pos2(
-            viewport.width() * textbox_pos[0] + viewport.left(),
-            viewport.height() * textbox_pos[1] + viewport.top(),
-        )
-    } else {
-        egui::pos2(viewport.center().x, viewport.bottom())
+    let size: egui::Vec2 = game_state
+        .textbox
+        .size
+        .unwrap_or([
+            viewport.width() * HUD_WIDTH_RATIO,
+            viewport.height() * HUD_HEIGHT_RATIO,
+        ])
+        .into();
+    let pos: Pos2 = match game_state.textbox.position {
+        Some(textbox_pos) => egui::pos2(
+            viewport.left() + textbox_pos[0],
+            viewport.top() + textbox_pos[1],
+        ),
+        None => egui::pos2(viewport.center().x, viewport.bottom())
+            .sub(egui::pos2(size.x / 2.0, size.y + CONTROLS_ROW_HEIGHT))
+            .to_pos2(),
     };
-    // Adjust pos by textbox size and botton controls bar
-    let pos: Pos2 = raw_pos
-        .sub(egui::pos2(size.x / 2.0, size.y + CONTROLS_ROW_HEIGHT))
-        .to_pos2();
     let rect = egui::Rect::from_min_size(pos, size);
 
     let mut should_end_text_scroll = false;
@@ -186,8 +189,8 @@ fn draw_dialogue(app: &mut FvnrsApp, ui: &mut Ui, viewport: egui::Rect) {
 
         // Apply the styling frame
         hud_frame.show(ui, |ui| {
-            ui.set_width(viewport.width() * HUD_WIDTH_RATIO - scaled_margin * 2.0);
-            ui.set_height(viewport.height() * HUD_HEIGHT_RATIO - scaled_margin * 2.0);
+            ui.set_width(size.x - scaled_margin * 2.0);
+            ui.set_height(size.y - scaled_margin * 2.0);
             {
                 ui.with_layout(Layout::top_down(Align::LEFT), |ui| {
                     should_end_text_scroll = draw_text(
